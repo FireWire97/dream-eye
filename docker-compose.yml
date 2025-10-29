@@ -1,0 +1,20 @@
+services:
+  builder:
+    build: .
+    # Use :Z to set correct SELinux context for container access on Fedora/RHEL
+    volumes:
+      - .:/src:Z
+    working_dir: /src
+    # Use the canonical symlink created in the Dockerfile
+    environment:
+      - PATH=/opt/rpi-toolchain-bin:$PATH
+    command: >
+      /bin/sh -c "/opt/rpi-toolchain-bin/arm-linux-gnueabihf-g++ \
+      -mcpu=arm1176jzf-s \
+      -mfpu=vfp \
+      -mfloat-abi=hard \
+      -marm \
+      -mno-thumb-interwork \
+      -O2 \
+      -std=c++14 \
+      main.cpp -o build/hello"
