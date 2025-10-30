@@ -8,13 +8,6 @@ services:
     # Use the canonical symlink created in the Dockerfile
     environment:
       - PATH=/opt/rpi-toolchain-bin:$PATH
-    command: >
-      /bin/sh -c "/opt/rpi-toolchain-bin/arm-linux-gnueabihf-g++ \
-      -mcpu=arm1176jzf-s \
-      -mfpu=vfp \
-      -mfloat-abi=hard \
-      -marm \
-      -mno-thumb-interwork \
-      -O2 \
-      -std=c++14 \
-      main.cpp -o build/hello"
+      - OPENCV_DIR=/usr/local
+      - CMAKE_PREFIX_PATH=/usr/local
+    command: ["/bin/bash", "-c", "/bin/mkdir -p build && cd build && /usr/bin/cmake .. -DCMAKE_C_COMPILER=/opt/rpi-toolchain-bin/arm-linux-gnueabihf-gcc -DCMAKE_CXX_COMPILER=/opt/rpi-toolchain-bin/arm-linux-gnueabihf-g++ -DCMAKE_C_FLAGS='-mcpu=arm1176jzf-s -mfpu=vfp -mfloat-abi=hard -marm -mno-thumb-interwork' -DCMAKE_CXX_FLAGS='-mcpu=arm1176jzf-s -mfpu=vfp -mfloat-abi=hard -marm -mno-thumb-interwork' -DCMAKE_BUILD_TYPE=Release && /usr/bin/make -j$(/usr/bin/nproc)"]
