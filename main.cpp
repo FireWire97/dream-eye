@@ -9,6 +9,9 @@
 #include <cstdlib>
 #include <opencv2/opencv.hpp>
 
+#define X_RES 704
+#define Y_RES 576
+
 using namespace cv;
 
 // Function to convert OpenCV Mat to framebuffer format
@@ -45,15 +48,16 @@ static void matToFramebuffer(const Mat& image, void* fbptr, const fb_var_screeni
 
 int main() {
     // Create a black canvas (480p resolution)
-    Mat canvas(480, 640, CV_8UC3, Scalar(0, 0, 0));
+	Mat canvas(Y_RES, X_RES, CV_8UC3, Scalar(166, 236, 255));
+	
     
     // Draw some shapes
-    circle(canvas, Point(320, 240), 100, Scalar(0, 255, 0), -1);  // Filled green circle
-    rectangle(canvas, Point(100, 100), Point(200, 200), Scalar(255, 0, 0), 3);  // Blue rectangle
-    line(canvas, Point(400, 100), Point(500, 300), Scalar(0, 0, 255), 5);  // Red line
+	ellipse(canvas, Point(X_RES/2, 240), Size(240,140), 0, 0, 360, Scalar(255, 255, 255), -1, 8, 0 ); //White circle
+    circle(canvas, Point(X_RES/2, 240), 100, Scalar(176, 112, 44), -1);  // Blue circle
+	circle(canvas, Point(X_RES/2, 240), 40, Scalar(0, 0, 0), -1);  // Black circle
     
     // Draw some text
-    putText(canvas, "Hello OpenCV!", Point(250, 400), FONT_HERSHEY_SIMPLEX, 1.0, Scalar(255, 255, 255), 2);
+    putText(canvas, "DreamEye", Point(240, 480), FONT_HERSHEY_SIMPLEX, 1.4, Scalar(130, 130, 130), 2);
 
     // Open framebuffer
     const char *fbpath = "/dev/fb0";
