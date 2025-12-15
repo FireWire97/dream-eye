@@ -4,10 +4,10 @@
 cd "$(dirname "$0")"
 
 # Create build directory if it doesn't exist
-mkdir -p build
+# mkdir -p build
 
 # Clean build directory but preserve the directory itself
-rm -rf build/*
+# rm -rf build/*
 
 # Build the Docker image and compile
 docker-compose build && docker-compose up --remove-orphans

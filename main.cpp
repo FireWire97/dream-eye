@@ -7,7 +7,9 @@
 #include <cstring>
 #include <cstdint>
 #include <cstdlib>
+#include <math.h>
 #include <opencv2/opencv.hpp>
+#include <algorithm> // For std::min and std::max
 
 #define X_RES 704
 #define Y_RES 576
@@ -46,19 +48,23 @@ static void matToFramebuffer(const Mat& image, void* fbptr, const fb_var_screeni
     }
 }
 
-int main() {
-    // Create a black canvas (480p resolution)
-	Mat canvas(Y_RES, X_RES, CV_8UC3, Scalar(166, 236, 255));
-	
-    
-    // Draw some shapes
-	ellipse(canvas, Point(X_RES/2, 240), Size(240,140), 0, 0, 360, Scalar(255, 255, 255), -1, 8, 0 ); //White circle
-    circle(canvas, Point(X_RES/2, 240), 100, Scalar(176, 112, 44), -1);  // Blue circle
-	circle(canvas, Point(X_RES/2, 240), 40, Scalar(0, 0, 0), -1);  // Black circle
-    
-    // Draw some text
-    putText(canvas, "DreamEye", Point(240, 480), FONT_HERSHEY_SIMPLEX, 1.4, Scalar(130, 130, 130), 2);
+// int paint_triade(Point center, int size, int angle, Color color)
+// {
+// 	line(canvas, Point(500, 400), Point(550, 450), Scalar(230, 20, 130), 2);
+// 	line(canvas, Point(550, 450), Point(600, 400), Scalar(230, 20, 130), 2);
+// 	line(canvas, Point(550, 450), Point(550, 520), Scalar(230, 20, 130), 2);
+// 	return 0;
+// }
 
+int main() {
+    // Create a background
+
+    // Yellow Background
+	// Mat canvas(Y_RES, X_RES, CV_8UC3, Scalar(166, 236, 255));
+
+    // Black Background
+	Mat canvas(Y_RES, X_RES, CV_8UC3, Scalar(0, 0, 0));
+	
     // Open framebuffer
     const char *fbpath = "/dev/fb0";
     int fbfd = open(fbpath, O_RDWR);
@@ -66,7 +72,7 @@ int main() {
         std::perror("open /dev/fb0");
         return 1;
     }
-
+    
     struct fb_var_screeninfo vinfo;
     struct fb_fix_screeninfo finfo;
 
@@ -95,9 +101,83 @@ int main() {
         close(fbfd);
         return 1;
     }
+	
+	/*
+	int counter = 0;
+	int alpha = 0;
+	int alpha_x = 0;
+	int alpha_y = 0;
+	
+	while(counter < 1000)
+	{
+		// alpha = (counter / 10) % 360;
+		alpha = counter * 3;
+		alpha_x = 50 * std::sin(alpha / (180.0 * CV_PI));
+		alpha_y = 50 * std::cos(alpha / (180.0 * CV_PI));
+		std::cout << "Alpha: " <<  alpha << " Alpha_x: " << alpha_x << " Alpha_y: " << alpha_y << std::endl;
+		
+		
+		// Draw some shapes
+		ellipse(canvas, Point(X_RES/2, 240), Size(240,140), 0, 0, 360, Scalar(255, 255, 255), -1, 8, 0 ); //White circle
+		circle(canvas, Point(X_RES/2, 240), 100, Scalar(176, 112, 44), -1);  // Blue circle
+		circle(canvas, Point(X_RES/2, 240), 40, Scalar(0, 0, 0), -1);  // Black circle
+		
+		line(canvas, 
+		Point(150, 500), 
+		Point(150 + alpha_x, 500 + alpha_y), 
+		Scalar(230, 20, 130), 2);
+		
+		
+		line(canvas, Point(500, 400), Point(550, 450), Scalar(230, 20, 130), 2);
+		line(canvas, Point(550, 450), Point(600, 400), Scalar(230, 20, 130), 2);
+		line(canvas, Point(550, 450), Point(550, 520), Scalar(230, 20, 130), 2);
+		
+		// line(canvas, Point(0, 0), Point(counter/2, counter/2), Scalar(230, 20, 130), 2);
+		
+		
+		// Draw some text
+		putText(canvas, "DreamEye", Point(240, 480), FONT_HERSHEY_SIMPLEX, 1.4, Scalar(130, 130, 130), 2);
+		
+		// Write the OpenCV Mat to framebuffer
+		matToFramebuffer(canvas, fbptr, vinfo, finfo);
+		counter++;
+		
+		usleep(33 * 1000);
+	}
+	*/
+	
+	// Draw some shapes
+	ellipse(canvas, Point(X_RES/2, 240), Size(240,140), 0, 0, 360, Scalar(255, 255, 255), -1, 8, 0 ); //White circle
+	circle(canvas, Point(X_RES/2, 240), 100, Scalar(176, 112, 44), -1);  // Blue circle
+	circle(canvas, Point(X_RES/2, 240), 40, Scalar(0, 0, 0), -1);  // Black circle
+	
+	// Draw some text
+	putText(canvas, "DreamEye", Point(242, 482), FONT_HERSHEY_SIMPLEX, 1.4, Scalar(230, 230, 230), 2);
+	putText(canvas, "DreamEye", Point(240, 480), FONT_HERSHEY_SIMPLEX, 1.4, Scalar(130, 130, 130), 2);
+	
+	// Try to load 'lustriko.jpeg' from the project root and center it on the canvas if present
+    Mat lustriko = imread("/home/avbox/lastriko.jpeg", IMREAD_COLOR);
+    if (!lustriko.empty()) {
+        double sx = static_cast<double>(canvas.cols) / static_cast<double>(lustriko.cols);
+        double sy = static_cast<double>(canvas.rows) / static_cast<double>(lustriko.rows);
+        double scale = std::min(sx, sy);
+        int newW = std::max(1, static_cast<int>(lustriko.cols * scale));
+        int newH = std::max(1, static_cast<int>(lustriko.rows * scale));
+        Mat img_resized;
+        resize(lustriko, img_resized, Size(newW, newH));
+        int x = (canvas.cols - newW) / 2;
+        int y = (canvas.rows - newH) / 2;
+        x = std::max(0, std::min(x, canvas.cols - newW));
+        y = std::max(0, std::min(y, canvas.rows - newH));
+        img_resized.copyTo(canvas(Rect(x, y, newW, newH)));
+        std::cout << "Loaded 'lastriko.jpeg' and placed it on canvas (" << newW << "x" << newH << ")\n";
+    } else {
+        std::cerr << "Warning: 'lastriko.jpeg' not found in project root — continuing without background image.\n";
+    }
+	
+	// Write the OpenCV Mat to framebuffer
+	matToFramebuffer(canvas, fbptr, vinfo, finfo);
 
-    // Write the OpenCV Mat to framebuffer
-    matToFramebuffer(canvas, fbptr, vinfo, finfo);
 
     // Sync to framebuffer and cleanup
     msync(fbptr, screensize, MS_SYNC);
